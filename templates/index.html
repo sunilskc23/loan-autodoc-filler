@@ -396,9 +396,13 @@
             "RETAIL_REVERSE_MORTGAGE": ["AD09", "AD09M", "AD13", "AD14"],
             "RETAIL_EDUCATION_LOAN": ["SD01", "AD09", "AD09M"],
             "AGRI_KCC_GREEN_CARD": ["AD01", "AD13", "SD12", "AD02A", "SD07", "SD13", "SD24_MCLR", "AD09M", "SD08", "SD23A"],
+	    "AGRI_PMFME_TL": ["AD02A", "AD12", "AD09M", "SD01", "SD18", "SD19", "SD24_MCLR", "AD07", "AD08", "AD10", "AD11", "AD13", "SD14", "CIBIL_CONSENT"],
+            "AGRI_PMFME_CC": ["AD02A", "AD12", "AD09M", "SD01", "SD03", "SD06", "SD24_MCLR", "AD07", "AD08", "AD10", "AD11", "AD13", "SD14", "CIBIL_CONSENT"],
+            "AGRI_PMFME_COMPOSITE": ["AD02A", "AD12", "AD09M", "SD01", "SD18", "SD19", "SD20", "SD24_MCLR", "AD07", "AD08", "AD10", "AD11", "AD13", "SD14", "CIBIL_CONSENT"],
             "AGRI_FARM_MECHANISATION": ["AD09", "AD09M", "SD07", "SD08", "AD01", "SD12", "AD13", "AD02A"],
             "AGRI_FARM_DEVELOPMENT": ["AD09", "AD09M", "SD07", "SD08", "AD01", "SD12", "AD13", "AD02A"],
-            "AGRI_GOLD_LOAN": ["AD09", "AD09M", "SD07", "SD03", "SD06", "AD02A"]
+            "AGRI_GOLD_LOAN": ["AD09", "AD09M", "SD07", "SD03", "SD06", "AD02A"],
+
         };
 
         const SCHEME_NAMES_DISPLAY = {
@@ -435,6 +439,9 @@
             "RETAIL_EDUCATION_LOAN": "Union Education Loan",
             "-- AGRI LOANS --": "HEADER",
             "AGRI_KCC_GREEN_CARD": "Kisan Credit Card (Union Green Card)",
+	    "AGRI_PMFME_TL": "PMFME - Term Loan (Food & Agro Processing)",
+            "AGRI_PMFME_CC": "PMFME - Cash Credit (Working Capital)",
+            "AGRI_PMFME_COMPOSITE": "PMFME - Composite Loan (TL + WC with SD-20)",
             "AGRI_FARM_MECHANISATION": "Farm Mechanisation (Tractors)",
             "AGRI_FARM_DEVELOPMENT": "Farm Development Scheme",
             "AGRI_GOLD_LOAN": "Gold Loan (Agri / Priority)"
@@ -745,6 +752,9 @@
 	if (targetCode === "SD24_MCLR") {
         return /SD[\s_\-]*0*24(?![A-Za-z0-9])/i.test(filename) && filename.toUpperCase().includes("MCLR");
     }
+	if (targetCode === "CIBIL_CONSENT") {
+                return filename.toUpperCase().includes("CIBIL") && filename.toUpperCase().includes("CONSENT");
+            }
             const match = targetCode.trim().match(/^([A-Za-z]+)(\d+)([A-Za-z]*)$/i);
             if (!match) return filename.toUpperCase().includes(targetCode.toUpperCase());
             const [, prefix, num, suffix] = match;
@@ -806,6 +816,9 @@
             if (dpNoteRadio) requiredDocs.push(dpNoteRadio.value);
             if (dbc22) requiredDocs.push("SD22");
             if (dbc23) requiredDocs.push("SD23");
+
+	    // Default mandatory document for all loan schemes
+            if (!requiredDocs.includes("CIBIL_CONSENT")) requiredDocs.push("CIBIL_CONSENT");
 
             currentSelectedSchemeDocs = requiredDocs;
             loadedFiles.forEach(f => {
